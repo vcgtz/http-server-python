@@ -1,12 +1,21 @@
-import socket  # noqa: F401
+import socket
+
+
+CRLF = "\r\n"
 
 
 def main():
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!")
+    with socket.create_server(("localhost", 4221), reuse_port=True) as server_socket:
+        client_socket, _ = server_socket.accept()  # wait for client
 
-    server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
-    server_socket.accept() # wait for client
+        with client_socket:
+            http_version = "HTTP/1.1"
+            status_code = "200"
+            reason_phrase = "OK"
+
+            response = f"{http_version} {status_code} {reason_phrase}{CRLF}{CRLF}"
+
+            client_socket.sendall(response.encode())
 
 
 if __name__ == "__main__":
