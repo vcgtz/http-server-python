@@ -15,6 +15,7 @@ what I did in each stage, what I learned, and why.
 | # | Stage | Main topics |
 |---|---|---|
 | 1 | [Respond with 200](stages/01-respond-with-200.md) | HTTP response, CRLF, sockets, `accept()`, bytes, `with` |
+| 2 | [Extract URL path](stages/02-extract-url-path.md) | HTTP request, request line, 404, `recv()`, `decode()`, `split()`, loop, modules |
 
 ## How to run and test
 

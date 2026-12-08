@@ -7,6 +7,8 @@ from app.request import parse_request
 def main():
     # `with` closes the sockets automatically, even if an error happens.
     with socket.create_server(("localhost", 4221), reuse_port=True) as server_socket:
+        # Each client (each curl) opens a new connection, so we loop to keep
+        # accepting clients. Without the loop the program ends after one.
         while True:
             # accept() blocks until a client connects. It returns a NEW socket to
             # talk to that client, and the client's address (not needed here).
@@ -14,8 +16,13 @@ def main():
 
             with client_socket:
                 # request
+                # recv() waits for data and returns up to 1024 bytes (enough
+                # for the small requests we get for now).
                 raw_request = client_socket.recv(1024)
 
+                # Empty bytes (b"") mean the client closed without sending
+                # anything. Skip it, or parsing fails and stops the server.
+                # `continue` still leaves the `with`, so the socket is closed.
                 if not raw_request:
                     continue
 

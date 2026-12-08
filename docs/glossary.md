@@ -17,6 +17,12 @@ Short definitions in simple words. Added as I learn them in each stage.
 | **Header** | Extra information line, e.g. `Content-Type: text/plain`. | 1 |
 | **Body** | The main content of a message (optional). | 1 |
 | **CRLF** | `\r\n`, the line ending in HTTP. CR = carriage return, LF = line feed. | 1 |
+| **Request line** | First line of a request, e.g. `GET /index.html HTTP/1.1`. | 2 |
+| **HTTP method** | What the client wants to do, e.g. `GET` ("give me"). | 2 |
+| **Request target** | The second piece of the request line. Usually the URL path. | 2 |
+| **URL path** | The part of the URL after the host, e.g. `/index.html`. `/` if empty. | 2 |
+| **Origin form** | The request target written as a URL path. The most common format. | 2 |
+| **404 Not Found** | Status code for "this path doesn't exist". | 2 |
 
 ## Networking
 
@@ -26,6 +32,8 @@ Short definitions in simple words. Added as I learn them in each stage.
 | **Port** | A number that identifies a "door" on a computer (4221 here). | 1 |
 | **Client** | The program that starts the connection (e.g. curl, a browser). | 1 |
 | **Server** | The program that waits for connections and answers. | 1 |
+| **Connection** | One link between a client and the server. Each `curl` opens a new one. | 2 |
+| **`recv()`** | Waits for data from a socket and returns it as bytes. `b""` = client closed. | 2 |
 
 ## Python
 
@@ -38,3 +46,20 @@ Short definitions in simple words. Added as I learn them in each stage.
 | **Context manager (`with`)** | Opens something and closes it automatically at the end of the block. | 1 |
 | **Constant** | A value that never changes. Written in UPPERCASE: `CRLF`. | 1 |
 | **PEP 8** | The official Python style guide. | 1 |
+| **`.decode()`** | Converts `bytes` to a `str`. The opposite of `.encode()`. | 2 |
+| **`.split(sep)`** | Cuts a string into a list at each `sep`: `"a,b".split(",")` → `['a', 'b']`. | 2 |
+| **Truthiness** | Empty values (`b""`, `""`, `[]`, `0`, `None`) count as false in `if`. | 2 |
+| **`continue`** | Jumps to the next iteration of a loop. | 2 |
+| **Module** | A `.py` file you can import from, e.g. `from app.request import parse_request`. | 2 |
+| **Type hint** | Notes the expected type: `lines: list[str]`. Python doesn't enforce it. | 2 |
+| **Keyword argument** | Passing an argument by name: `Request(target="/")`. | 2 |
+| **Name mangling** | `__name` in a class is renamed to `_Class__name`. Use `_name` for "internal". | 2 |
+| **Trailing comma** | A comma after the last item in a multi-line list or call. Cleaner diffs. | 2 |
+| **`@dataclass`** | A decorator that writes `__init__` for classes that only hold data. (To try later.) | 2 |
+
+## Git
+
+| Term | Meaning | Stage |
+|---|---|---|
+| **Untracked file** | A new file git doesn't know yet. Add it with `git add`. | 2 |
+| **Imperative mood** | Commit messages written like orders: "add", "fix", not "added". | 2 |
