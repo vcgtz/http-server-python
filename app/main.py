@@ -22,10 +22,16 @@ def main():
 
                 request = parse_request(raw_request)
 
+                # Choose the response from the path. Check the exact "/"
+                # first, then the paths that start with a prefix.
                 if request.target == "/":
-                    response = Response(200)
+                    response = Response(status_code=200)
+                elif request.target.startswith("/echo/"):
+                    # "/echo/abc" -> send back "abc" as the body.
+                    body = request.target.removeprefix("/echo/")
+                    response = Response(status_code=200, body=body)
                 else:
-                    response = Response(404)
+                    response = Response(status_code=404)
 
                 # bytes(response) calls Response.__bytes__().
                 # sendall() sends all the data (send() might send only part).
