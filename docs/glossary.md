@@ -24,6 +24,10 @@ Short definitions in simple words. Added as I learn them in each stage.
 | **Origin form** | The request target written as a URL path. The most common format. | 2 |
 | **404 Not Found** | Status code for "this path doesn't exist". | 2 |
 | **400 Bad Request** | Status code for "your request is broken". Not the same as 404! | 2 |
+| **Endpoint / route** | A path the server knows how to answer, e.g. `/echo/{str}`. | 3 |
+| **`Content-Type`** | Header with the format of the body, e.g. `text/plain`, `text/html`. | 3 |
+| **`Content-Length`** | Header with the size of the body **in bytes**. Tells the client when the body ends. | 3 |
+| **URL encoding** | Special characters in URLs written as `%` + code, e.g. space = `%20`. | 3 |
 
 ## Networking
 
@@ -35,6 +39,8 @@ Short definitions in simple words. Added as I learn them in each stage.
 | **Server** | The program that waits for connections and answers. | 1 |
 | **Connection** | One link between a client and the server. Each `curl` opens a new one. | 2 |
 | **`recv()`** | Waits for data from a socket and returns it as bytes. `b""` = client closed. | 2 |
+| **`curl -i`** | Shows the response headers and body. (`-s` = body only, `-v` = everything.) | 3 |
+| **`nc` (netcat)** | Sends raw text to a port and shows the raw answer. Good for seeing `\r\n`. | 3 |
 
 ## Python
 
@@ -65,6 +71,16 @@ Short definitions in simple words. Added as I learn them in each stage.
 | **Refactor** | Changing how the code is organized without changing what it does. | 2 |
 | **Linter** | A tool that finds problems in code, e.g. unused imports (`ruff check`). | 2 |
 | **Formatter** | A tool that fixes code style automatically (`ruff format`, `black`). | 2 |
+| **`.startswith(p)`** | `True` if a string begins with `p`. | 3 |
+| **`.removeprefix(p)`** | Returns the string without `p` at the start: `"/echo/abc"` → `"abc"`. | 3 |
+| **`elif`** | "else if": one more case in an `if`. Checked in order. | 3 |
+| **Default parameter** | A value used when the argument is not given: `body: str = ""`. | 3 |
+| **Mutable default trap** | `def f(x=[])` shares one list between all calls. Use `None` and create it inside. | 3 |
+| **Mutable / immutable** | Can change (`list`, `dict`) / can't change (`str`, `int`, `tuple`). | 3 |
+| **`.items()`** | Gives a dict's `(key, value)` pairs: `for k, v in d.items():`. | 3 |
+| **`sep.join(list)`** | Joins strings with `sep` **between** them (not after the last). | 3 |
+| **UTF-8** | The usual way to turn text into bytes. Some letters (`é`) take 2+ bytes. | 3 |
+| **Buffered output** | `print()` to a file is kept in memory and written later. Can be lost if killed. | 3 |
 
 ## Git
 
@@ -72,3 +88,4 @@ Short definitions in simple words. Added as I learn them in each stage.
 |---|---|---|
 | **Untracked file** | A new file git doesn't know yet. Add it with `git add`. | 2 |
 | **Imperative mood** | Commit messages written like orders: "add", "fix", not "added". | 2 |
+| **Empty commit** | A commit with no file changes. A sign that my work wasn't committed. | 3 |
