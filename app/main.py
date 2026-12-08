@@ -1,7 +1,7 @@
 import socket
 
-from app.constants import CRLF
 from app.request import parse_request
+from app.response import Response
 
 
 def main():
@@ -29,21 +29,14 @@ def main():
                 request = parse_request(raw_request)
 
                 # response
-                http_version = "HTTP/1.1"
-                status_code = 200
-                reason_phrase = "OK"
+                if request.target == "/":
+                    response = Response(200)
+                else:
+                    response = Response(404)
 
-                if request.target != "/":
-                    status_code = 404
-                    reason_phrase = "Not Found"
-
-                # Status line + an empty line. The empty line (second CRLF) tells
-                # the client that the headers are finished (we have no headers).
-                response = f"{http_version} {status_code} {reason_phrase}{CRLF}{CRLF}"
-
-                # Sockets send bytes, not str, so we encode. sendall() keeps
+                # bytes(response) calls Response.__bytes__(). sendall() keeps
                 # sending until all the data is sent (send() might send only part).
-                client_socket.sendall(response.encode())
+                client_socket.sendall(bytes(response))
 
 
 if __name__ == "__main__":

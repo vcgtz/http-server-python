@@ -23,6 +23,7 @@ Short definitions in simple words. Added as I learn them in each stage.
 | **URL path** | The part of the URL after the host, e.g. `/index.html`. `/` if empty. | 2 |
 | **Origin form** | The request target written as a URL path. The most common format. | 2 |
 | **404 Not Found** | Status code for "this path doesn't exist". | 2 |
+| **400 Bad Request** | Status code for "your request is broken". Not the same as 404! | 2 |
 
 ## Networking
 
@@ -56,6 +57,14 @@ Short definitions in simple words. Added as I learn them in each stage.
 | **Name mangling** | `__name` in a class is renamed to `_Class__name`. Use `_name` for "internal". | 2 |
 | **Trailing comma** | A comma after the last item in a multi-line list or call. Cleaner diffs. | 2 |
 | **`@dataclass`** | A decorator that writes `__init__` for classes that only hold data. (To try later.) | 2 |
+| **Special (dunder) method** | A method like `__init__` or `__bytes__`. Python calls it for you. | 2 |
+| **`__bytes__`** | Special method called by `bytes(obj)`. Returns the object as bytes. | 2 |
+| **`KeyError`** | Error when you look up a dict key that doesn't exist. | 2 |
+| **Conditional expression** | One-line `if`: `x = "a" if ok else "b"`. | 2 |
+| **`HTTPStatus`** | Standard library list of status codes: `HTTPStatus(404).phrase` → `"Not Found"`. | 2 |
+| **Refactor** | Changing how the code is organized without changing what it does. | 2 |
+| **Linter** | A tool that finds problems in code, e.g. unused imports (`ruff check`). | 2 |
+| **Formatter** | A tool that fixes code style automatically (`ruff format`, `black`). | 2 |
 
 ## Git
 

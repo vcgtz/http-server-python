@@ -92,11 +92,32 @@ The headers can be ignored in this stage.
 - **`continue`** jumps to the next loop iteration.
 - **Leaving a `with` block in any way** (normal end, `continue`, `return`, an
   error) still runs the cleanup. The socket is closed even after `continue`.
-- **Modules**: I split the code into files:
-  - `app/constants.py` has `CRLF`
+- **Modules**: I split the code into files, one job each:
+  - `app/constants.py` has `CRLF`, `HTTP_VERSION` and `REASON_PHRASES`
   - `app/request.py` has the `Request` class and the parsing functions
+  - `app/response.py` has the `Response` class, which builds the response
+  - `app/main.py` only accepts clients and chooses the status code
 
   I import them with `from app.request import parse_request`.
+- **A dict as a lookup table**: `REASON_PHRASES = {200: "OK", 404: "Not Found"}`.
+  `REASON_PHRASES[404]` gives `"Not Found"`. A new status is one new line.
+  - If the key doesn't exist, Python raises **`KeyError`**.
+  - Name a dict for what you **get** from it: `REASON_PHRASES`, not `STATUS_CODE`.
+  - The standard library has these phrases too:
+    `from http import HTTPStatus` → `HTTPStatus(404).phrase` gives `"Not Found"`.
+- **Special methods ("dunder" methods)**: methods with two underscores on
+  both sides, like `__init__`. Python calls them for you:
+
+  | I write | Python calls |
+  |---|---|
+  | `Response(200)` | `Response.__init__(...)` |
+  | `str(x)` | `x.__str__()` |
+  | `bytes(response)` | `response.__bytes__()` |
+
+  So `client_socket.sendall(bytes(response))` reads like plain Python.
+- **Positive conditions are easier to read**: `if target == "/":` is clearer
+  than `if target != "/": ... else: ...`.
+- **Conditional expression** (one-line `if`): `size = "big" if n > 10 else "small"`.
 - **Class with only data**: `Request` only stores values (method, target,
   version). The parsing lives in functions, in one place.
   (Later: `@dataclass` can write the `__init__` for this kind of class.)
@@ -112,6 +133,15 @@ The headers can be ignored in this stage.
   - 2 blank lines between top-level functions and classes
   - add a **trailing comma** after the last argument when the call is split
     over several lines
+  - one space around `=`: `HTTP_VERSION = "HTTP/1.1"`, not `HTTP_VERSION  =`
+  - line length: 79 characters in PEP 8 (`ruff` and `black` use 88). To make
+    a long line shorter, build a part first in its own variable (`status_line`).
+- **Comments must change with the code**. After the refactor, a comment in
+  `main.py` still said "so we encode", but the encoding had moved to
+  `Response`. A wrong comment is worse than no comment.
+- **Tools**: a **linter** (`ruff check`) finds problems like unused imports.
+  A **formatter** (`ruff format`, `black`) fixes the style for you.
+  Install with `uv add --dev ruff`, run with `uv run ruff check app/`.
 
 ### Git
 
@@ -134,6 +164,12 @@ The headers can be ignored in this stage.
 - **Where should the parsing live?**
   At first it was split between `parse_request()` and `Request.__init__`.
   Now all the parsing is in functions, and `Request` only holds the data.
+- **After the refactor, every 404 crashed the server (`KeyError: 404`).**
+  I wrote `400: "Not Found"` in the dict, not `404`. `Response(404)` looked up
+  a key that didn't exist. The error left the loop and stopped the whole server.
+  Fix: `404: "Not Found"`. (`400` is "Bad Request".)
+  Lesson: right now **any** error inside the loop stops the server, even a typo.
+  Always test both paths (`/` and another path) after a refactor.
 
 ## Key code
 
@@ -168,6 +204,35 @@ def parse_request_line(lines: list[str]) -> tuple[str, str, str]:
     return http_method, target, http_version
 ```
 
+`app/constants.py`
+
+```python
+CRLF = "\r\n"
+
+REASON_PHRASES = {
+    200: "OK",
+    404: "Not Found",
+}
+
+HTTP_VERSION = "HTTP/1.1"
+```
+
+`app/response.py`
+
+```python
+class Response:
+    def __init__(self, status_code: int):
+        self.status_code = status_code
+        self.reason_phrase = REASON_PHRASES[self.status_code]
+        self.http_version = HTTP_VERSION
+
+    def __bytes__(self) -> bytes:
+        status_line = f"{self.http_version} {self.status_code} {self.reason_phrase}"
+        response_str = f"{status_line}{CRLF}{CRLF}"
+
+        return response_str.encode()
+```
+
 `app/main.py`
 
 ```python
@@ -182,15 +247,12 @@ while True:
 
         request = parse_request(raw_request)
 
-        status_code = 200
-        reason_phrase = "OK"
+        if request.target == "/":
+            response = Response(200)
+        else:
+            response = Response(404)
 
-        if request.target != "/":
-            status_code = 404
-            reason_phrase = "Not Found"
-
-        response = f"HTTP/1.1 {status_code} {reason_phrase}{CRLF}{CRLF}"
-        client_socket.sendall(response.encode())
+        client_socket.sendall(bytes(response))
 ```
 
 ## Test it
@@ -210,4 +272,7 @@ Debug tip: `print(repr(request_string))` shows the hidden `\r\n` characters.
 - `recv(1024)` reads only once. A big request (more than 1024 bytes, or one
   that arrives in pieces) would be cut.
 - Headers and body are not parsed yet (`headers` and `body` are empty).
-- A request line without 3 parts (bad request) still crashes the server.
+- **Any error inside the loop stops the whole server**: for example, a request
+  line without 3 parts (`ValueError`) or a status code missing from
+  `REASON_PHRASES` (`KeyError`).
+- `Response` has no headers and no body yet.
