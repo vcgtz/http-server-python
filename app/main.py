@@ -5,37 +5,30 @@ from app.response import Response
 
 
 def main():
-    # `with` closes the sockets automatically, even if an error happens.
     with socket.create_server(("localhost", 4221), reuse_port=True) as server_socket:
-        # Each client (each curl) opens a new connection, so we loop to keep
-        # accepting clients. Without the loop the program ends after one.
+        # Keep the server running: each curl is a new connection.
         while True:
-            # accept() blocks until a client connects. It returns a NEW socket to
-            # talk to that client, and the client's address (not needed here).
+            # Wait for a client. accept() gives a new socket for that client.
             client_socket, _ = server_socket.accept()
 
+            # `with` closes the client socket when we are done (also on error).
             with client_socket:
-                # request
-                # recv() waits for data and returns up to 1024 bytes (enough
-                # for the small requests we get for now).
+                # Read the request (up to 1024 bytes).
                 raw_request = client_socket.recv(1024)
 
-                # Empty bytes (b"") mean the client closed without sending
-                # anything. Skip it, or parsing fails and stops the server.
-                # `continue` still leaves the `with`, so the socket is closed.
+                # b"" means the client closed without sending anything.
                 if not raw_request:
                     continue
 
                 request = parse_request(raw_request)
 
-                # response
                 if request.target == "/":
                     response = Response(200)
                 else:
                     response = Response(404)
 
-                # bytes(response) calls Response.__bytes__(). sendall() keeps
-                # sending until all the data is sent (send() might send only part).
+                # bytes(response) calls Response.__bytes__().
+                # sendall() sends all the data (send() might send only part).
                 client_socket.sendall(bytes(response))
 
 

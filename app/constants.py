@@ -1,6 +1,7 @@
-# HTTP uses CRLF (carriage return + line feed) to end each line, not just "\n".
+# HTTP ends each line with CRLF ("\r\n"), not just "\n".
 CRLF = "\r\n"
 
+# Status code -> reason phrase, e.g. 404 -> "Not Found".
 REASON_PHRASES = {
     200: "OK",
     404: "Not Found",
